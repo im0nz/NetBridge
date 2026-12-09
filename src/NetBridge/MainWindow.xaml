@@ -1,0 +1,315 @@
+<ui:FluentWindow x:Class="NetBridge.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+        xmlns:conv="clr-namespace:NetBridge.Converters"
+        Title="NetBridge — by imonz" Width="640" Height="880" MinWidth="560" MinHeight="620"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Background="#0D1117" WindowStartupLocation="CenterScreen"
+        ExtendsContentIntoTitleBar="True" WindowBackdropType="None" WindowCornerPreference="Round"
+        FontFamily="Segoe UI, Tahoma">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="B2V" />
+        <conv:InverseBoolConverter x:Key="InvBool" />
+        <conv:InverseBoolToVisibilityConverter x:Key="InvB2V" />
+        <conv:StringToVisibilityConverter x:Key="Str2V" />
+        <conv:VerifyTextConverter x:Key="VerifyText" />
+        <conv:VerifyBrushConverter x:Key="VerifyBrush" />
+
+        <SolidColorBrush x:Key="CardBrush" Color="#161B22" />
+        <SolidColorBrush x:Key="EdgeBrush" Color="#30363D" />
+        <SolidColorBrush x:Key="NeonBrush" Color="#00E676" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#8B949E" />
+
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource CardBrush}" />
+            <Setter Property="BorderBrush" Value="{StaticResource EdgeBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="12" />
+            <Setter Property="Padding" Value="16" />
+            <Setter Property="Margin" Value="0,0,0,12" />
+        </Style>
+
+        <Style x:Key="CardTitle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Foreground" Value="{StaticResource NeonBrush}" />
+        </Style>
+
+        <Style x:Key="Muted" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource MutedBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <Style x:Key="NeonButton" TargetType="Button">
+            <Setter Property="Background" Value="#00E676" />
+            <Setter Property="Foreground" Value="#0D1117" />
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" CornerRadius="12" Padding="16,12">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="Opacity" Value="0.88" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.4" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSharing}" Value="True">
+                    <Setter Property="Background" Value="#FF5252" />
+                    <Setter Property="Foreground" Value="White" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="GhostButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="#E6EDF3" />
+            <Setter Property="BorderBrush" Value="#30363D" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="Padding" Value="12,6" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="bd" Property="BorderBrush" Value="#00E676" /></Trigger>
+                            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="bd" Property="Opacity" Value="0.4" /></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0" Title="NetBridge" ShowMaximize="False" />
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" FlowDirection="LeftToRight">
+            <StackPanel Margin="20,6,20,16" FlowDirection="{Binding FlowDir}">
+
+                <!-- ============ TOP BAR ============ -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Orientation="Horizontal" FlowDirection="LeftToRight" VerticalAlignment="Center">
+                                <TextBlock Text="NetBridge" FontSize="26" FontWeight="Bold" Foreground="{StaticResource NeonBrush}" />
+                                <Border Margin="10,4,0,0" Padding="8,2" CornerRadius="10" BorderThickness="1"
+                                        BorderBrush="{StaticResource NeonBrush}" VerticalAlignment="Center">
+                                    <TextBlock Text="by imonz" FontSize="11" Foreground="{StaticResource NeonBrush}" />
+                                </Border>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal">
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding UpdateCommand}" Margin="0,0,8,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="⟳  " />
+                                        <TextBlock Text="{Binding UpdateText}" />
+                                        <TextBlock Text=" ●" Foreground="#FF5252" Visibility="{Binding UpdateAvailable, Converter={StaticResource B2V}}" />
+                                    </StackPanel>
+                                </Button>
+                                <Button Style="{StaticResource GhostButton}" Command="{Binding ToggleLanguageCommand}" Content="{Binding L[LangButton]}" />
+                            </StackPanel>
+                        </Grid>
+                        <WrapPanel Margin="0,12,0,0">
+                            <ui:ToggleSwitch IsChecked="{Binding ConsoleMode}" IsEnabled="{Binding CanEdit}"
+                                             Content="{Binding L[ConsoleMode]}" Margin="0,0,24,0" />
+                            <ui:ToggleSwitch IsChecked="{Binding KillSwitch}" Content="{Binding L[KillSwitch]}" />
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============ SOURCE ============ -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="{Binding L[SourceTitle]}" Style="{StaticResource CardTitle}" VerticalAlignment="Center" />
+                            <Button Style="{StaticResource GhostButton}" Command="{Binding RefreshCommand}" Content="{Binding L[Refresh]}"
+                                    HorizontalAlignment="Right" IsEnabled="{Binding CanEdit}" />
+                        </Grid>
+                        <TextBlock Text="{Binding L[NoSources]}" Style="{StaticResource Muted}" Margin="0,12,0,0"
+                                   Visibility="{Binding HasNoSources, Converter={StaticResource B2V}}" />
+                        <ListBox Margin="0,10,0,0" MaxHeight="210" ItemsSource="{Binding Sources}" SelectedItem="{Binding SelectedSource}"
+                                 IsEnabled="{Binding CanEdit}" Background="Transparent" BorderThickness="0"
+                                 HorizontalContentAlignment="Stretch">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="2,4">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <Image Source="{Binding Icon}" Width="34" Height="34" Margin="0,0,10,0" />
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="14" />
+                                            <TextBlock Text="{Binding Details}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis" FlowDirection="LeftToRight" />
+                                            <TextBlock Text="{Binding ExitInfo}" Style="{StaticResource Muted}" FlowDirection="LeftToRight"
+                                                       Visibility="{Binding ExitInfo, Converter={StaticResource Str2V}}" />
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Padding="8,2" CornerRadius="10" BorderThickness="1" VerticalAlignment="Center"
+                                                BorderBrush="{Binding State, Converter={StaticResource VerifyBrush}}">
+                                            <TextBlock FontSize="11" Text="{Binding State, Converter={StaticResource VerifyText}}"
+                                                       Foreground="{Binding State, Converter={StaticResource VerifyBrush}}" />
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============ DESTINATION ============ -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel IsEnabled="{Binding CanEdit}">
+                        <TextBlock Text="{Binding L[DestTitle]}" Style="{StaticResource CardTitle}" />
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <RadioButton GroupName="mode" IsChecked="{Binding IsHotspotMode}" Content="{Binding L[Hotspot]}" Margin="0,0,24,0" />
+                            <RadioButton GroupName="mode" IsChecked="{Binding IsLanMode}" Content="{Binding L[Lan]}" />
+                        </StackPanel>
+
+                        <!-- Hotspot -->
+                        <Grid Margin="0,12,0,0" Visibility="{Binding IsHotspotMode, Converter={StaticResource B2V}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel>
+                                <TextBlock Text="{Binding L[Ssid]}" Style="{StaticResource Muted}" />
+                                <ui:TextBox Text="{Binding Ssid, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Margin="0,4,0,10" MaxLength="32" />
+                                <TextBlock Text="{Binding L[Password]}" Style="{StaticResource Muted}" />
+                                <ui:TextBox Text="{Binding Password, UpdateSourceTrigger=PropertyChanged}" FlowDirection="LeftToRight" Margin="0,4,0,10" MaxLength="63" />
+                                <TextBlock Text="{Binding L[Band]}" Style="{StaticResource Muted}" />
+                                <ComboBox ItemsSource="{Binding BandOptions}" SelectedIndex="{Binding SelectedBandIndex}" Margin="0,4,0,0" MinWidth="140" HorizontalAlignment="Left" />
+                            </StackPanel>
+                            <Border Grid.Column="1" Margin="16,0,0,0" Background="White" CornerRadius="10" Padding="6"
+                                    VerticalAlignment="Top" Width="150" Height="150">
+                                <Image Source="{Binding QrImage}" RenderOptions.BitmapScalingMode="NearestNeighbor" />
+                            </Border>
+                        </Grid>
+
+                        <!-- LAN -->
+                        <StackPanel Margin="0,12,0,0" Visibility="{Binding IsLanMode, Converter={StaticResource B2V}}">
+                            <TextBlock Text="{Binding L[LanAdapter]}" Style="{StaticResource Muted}" />
+                            <ComboBox ItemsSource="{Binding LanAdapters}" SelectedItem="{Binding SelectedLan}" DisplayMemberPath="Display"
+                                      Margin="0,4,0,0" HorizontalAlignment="Stretch" />
+                            <TextBlock Text="{Binding L[NoLan]}" Style="{StaticResource Muted}" Margin="0,6,0,0"
+                                       Visibility="{Binding HasNoLan, Converter={StaticResource B2V}}" />
+                        </StackPanel>
+
+                        <!-- Smart DNS -->
+                        <TextBlock Text="{Binding L[Dns]}" Style="{StaticResource Muted}" Margin="0,14,0,0" />
+                        <ComboBox ItemsSource="{Binding DnsOptions}" SelectedItem="{Binding SelectedDns}" DisplayMemberPath="Name"
+                                  Margin="0,4,0,0" HorizontalAlignment="Stretch" />
+                        <Grid Margin="0,8,0,0" Visibility="{Binding IsCustomDns, Converter={StaticResource B2V}}">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Text="{Binding CustomDns1, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="8.8.8.8" FlowDirection="LeftToRight" />
+                            <ui:TextBox Grid.Column="2" Text="{Binding CustomDns2, UpdateSourceTrigger=PropertyChanged}" PlaceholderText="8.8.4.4" FlowDirection="LeftToRight" />
+                        </Grid>
+
+                        <!-- Presets -->
+                        <TextBlock Text="{Binding L[Presets]}" Style="{StaticResource Muted}" Margin="0,14,0,0" />
+                        <Grid Margin="0,4,0,0">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox IsEditable="True" ItemsSource="{Binding PresetNames}" SelectedItem="{Binding SelectedPresetName}"
+                                      Text="{Binding PresetName, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Grid.Column="1" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Command="{Binding SavePresetCommand}" Content="{Binding L[Save]}" />
+                            <Button Grid.Column="2" Style="{StaticResource GhostButton}" Margin="8,0,0,0" Command="{Binding DeletePresetCommand}" Content="{Binding L[Delete]}" />
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============ ACTION ============ -->
+                <Button Style="{StaticResource NeonButton}" Height="58" Margin="0,0,0,10" HorizontalAlignment="Stretch"
+                        Command="{Binding ToggleShareCommand}" Content="{Binding ActionText}" />
+
+                <StackPanel Orientation="Horizontal" Margin="4,0,0,8">
+                    <Ellipse Width="10" Height="10" Fill="{Binding StatusBrush}" VerticalAlignment="Center" Margin="0,0,8,0" />
+                    <TextBlock Text="{Binding StatusText}" Foreground="#E6EDF3" TextWrapping="Wrap" />
+                </StackPanel>
+
+                <Border Background="#2A1517" BorderBrush="#FF5252" BorderThickness="1" CornerRadius="8" Padding="10" Margin="0,0,0,10"
+                        Visibility="{Binding Error, Converter={StaticResource Str2V}}">
+                    <TextBlock Text="{Binding Error}" Foreground="#FF8A80" TextWrapping="Wrap" FlowDirection="LeftToRight" />
+                </Border>
+
+                <!-- ============ CLIENTS ============ -->
+                <Border Style="{StaticResource Card}">
+                    <StackPanel>
+                        <Grid>
+                            <TextBlock Text="{Binding ClientsHeader}" Style="{StaticResource CardTitle}" />
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" FlowDirection="LeftToRight">
+                                <TextBlock Text="↓ " Foreground="{StaticResource NeonBrush}" />
+                                <TextBlock Text="{Binding TotalDownText}" Margin="0,0,12,0" />
+                                <TextBlock Text="↑ " Foreground="{StaticResource NeonBrush}" />
+                                <TextBlock Text="{Binding TotalUpText}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="{Binding L[NoDevices]}" Style="{StaticResource Muted}" Margin="0,10,0,0"
+                                   Visibility="{Binding HasNoClients, Converter={StaticResource B2V}}" />
+                        <ItemsControl ItemsSource="{Binding Clients}" Margin="0,8,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid Margin="0,4" FlowDirection="LeftToRight">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Display}" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding Sub}" Style="{StaticResource Muted}" />
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" HorizontalAlignment="Right">
+                                            <TextBlock FontSize="12"><Run Text="↓ " Foreground="#00E676" /><Run Text="{Binding DownText, Mode=OneWay}" /></TextBlock>
+                                            <TextBlock FontSize="12"><Run Text="↑ " Foreground="#00E676" /><Run Text="{Binding UpText, Mode=OneWay}" /></TextBlock>
+                                        </StackPanel>
+                                    </Grid>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- ============ FOOTER ============ -->
+                <StackPanel Margin="0,4,0,0">
+                    <WrapPanel HorizontalAlignment="Center" Margin="0,0,0,6">
+                        <CheckBox IsChecked="{Binding StartWithWindows}" Content="{Binding L[StartWithWindows]}" Margin="0,0,20,0" />
+                        <CheckBox IsChecked="{Binding MinimizeToTray}" Content="{Binding L[MinimizeToTray]}" />
+                    </WrapPanel>
+                    <TextBlock HorizontalAlignment="Center" FontSize="12" Foreground="{StaticResource MutedBrush}" FlowDirection="LeftToRight">
+                        <Run Text="Developed by imonz | " /><Hyperlink NavigateUri="https://imonz.ir" RequestNavigate="OnNavigate" Foreground="#00E676">imonz.ir</Hyperlink>
+                    </TextBlock>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</ui:FluentWindow>

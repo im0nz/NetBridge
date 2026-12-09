@@ -1,0 +1,10 @@
+bin/
+obj/
+publish/
+.vs/
+*.user
+*.suo
+*.log
+# downloaded native components (fetched by tools/fetch-native.ps1)
+src/NetBridge/Resources/wintun.dll
+src/NetBridge/Resources/tun2socks.exe
