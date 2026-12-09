@@ -130,11 +130,11 @@ public sealed class ClientMonitorService
                         clients.Add(new ClientInfo { Mac = mac, Ip = ip, Host = host });
                     }
                 }
-                else
+               else
                 {
                     var alive = await Task.WhenAll(arp.Select(async a =>
                     {
-                        try { using var p = new Ping(); var r = await p.SendAsync(a.Ip, 600); return (a, ok: r.Status == IPStatus.Success); }
+                        try { using var p = new Ping(); var r = await p.SendPingAsync(a.Ip, 600); return (a, ok: r.Status == IPStatus.Success); }
                         catch { return (a, ok: false); }
                     }));
                     foreach (var (a, ok) in alive.Where(x => x.ok))
