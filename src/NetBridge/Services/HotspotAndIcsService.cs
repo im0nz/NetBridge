@@ -58,7 +58,7 @@ public sealed class HotspotAndIcsService
     private static WinOps.TetheringCapability SafeCap(WinNet.ConnectionProfile p)
     {
         try { return WinOps.NetworkOperatorTetheringManager.GetTetheringCapabilityFromConnectionProfile(p); }
-        catch { return WinOps.TetheringCapability.DisabledBySystemPolicy; }
+        catch { return WinOps.TetheringCapability.DisabledByHardwareLimitation; }
     }
 
     private static int Score(WinNet.ConnectionProfile p)
