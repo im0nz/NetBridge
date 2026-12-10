@@ -1,4 +1,4 @@
-name: Build and Release Windows EXE
+name: Build and Release NetBridge
 
 on:
   push:
@@ -17,6 +17,7 @@ permissions:
 jobs:
   build-release:
     runs-on: windows-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v5
@@ -24,17 +25,39 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '8.0.x'
+          dotnet-version: '10.0.x'
+
+      - name: Fetch native components
+        shell: pwsh
+        run: |
+          if (Test-Path "./tools/fetch-native.ps1") {
+            ./tools/fetch-native.ps1
+          } elseif (Test-Path "./NetBridge/tools/fetch-native.ps1") {
+            ./NetBridge/tools/fetch-native.ps1
+          }
+
+      - name: Resolve version
+        id: ver
+        shell: pwsh
+        run: |
+          $rawTag = if ("${{ github.event_name }}" -eq "workflow_dispatch") { "${{ inputs.tag }}" } else { "${{ github.ref_name }}" }
+          $v = $rawTag.TrimStart('v')
+          if ([string]::IsNullOrWhiteSpace($v)) { $v = "1.0.0" }
+          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
 
       - name: Publish EXE
         shell: pwsh
         run: |
-          $proj = Get-ChildItem -Recurse -Filter *.csproj | Select-Object -First 1
-          dotnet publish $proj.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./output
+          $csproj = if (Test-Path "src/NetBridge/NetBridge.csproj") { "src/NetBridge/NetBridge.csproj" }
+                    elseif (Test-Path "NetBridge/NetBridge.csproj") { "NetBridge/NetBridge.csproj" }
+                    elseif (Test-Path "NetBridge.csproj") { "NetBridge.csproj" }
+                    else { Get-ChildItem -Recurse -Filter "*.csproj" | Select-Object -First 1 -ExpandProperty FullName }
 
-      - name: Create GitHub Release
+          dotnet publish $csproj -c Release -r win-x64 -p:Version=${{ steps.ver.outputs.version }} -o publish
+
+      - name: Create Release and upload EXE
         uses: softprops/action-gh-release@v3
         with:
           tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
-          files: ./output/*.exe
+          files: publish/*.exe
           generate_release_notes: true
