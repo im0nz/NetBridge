@@ -1,9 +1,15 @@
-name: Release
+name: Build and Release Windows EXE
 
 on:
   push:
     tags:
-      - 'v*.*.*'
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Tag name (e.g. v1.0.0)'
+        required: true
+        default: 'v1.0.0'
 
 permissions:
   contents: write
@@ -12,37 +18,23 @@ jobs:
   build-release:
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout code
+        uses: actions/checkout@v5
 
-      - uses: actions/setup-dotnet@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v5
         with:
-          dotnet-version: '10.0.x'
+          dotnet-version: '8.0.x'
 
-      - name: Fetch native components (wintun + tun2socks)
-        shell: pwsh
-        run: ./tools/fetch-native.ps1
-
-      - name: Resolve version from tag
-        id: ver
+      - name: Publish EXE
         shell: pwsh
         run: |
-          $v = "${{ github.ref_name }}".TrimStart('v')
-          "version=$v" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
-
-      - name: Publish single-file exe
-        shell: pwsh
-        run: dotnet publish src/NetBridge/NetBridge.csproj -c Release -r win-x64 -p:Version=${{ steps.ver.outputs.version }} -o publish
-
-      - name: SHA-256 checksum
-        shell: pwsh
-        run: |
-          $h = (Get-FileHash publish/NetBridge.exe -Algorithm SHA256).Hash.ToLower()
-          "$h  NetBridge.exe" | Out-File publish/NetBridge.exe.sha256 -Encoding ascii
+          $proj = Get-ChildItem -Recurse -Filter *.csproj | Select-Object -First 1
+          dotnet publish $proj.FullName -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o ./output
 
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
-          files: |
-            publish/NetBridge.exe
-            publish/NetBridge.exe.sha256
+          tag_name: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+          files: ./output/*.exe
           generate_release_notes: true
